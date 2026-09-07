@@ -10,6 +10,13 @@ extern zend_module_entry meminfo_module_entry;
 #define MEMINFO_COPYRIGHT  "Copyright (c) 2010-2021 by Benoit Jacquemont & contributors"
 #define MEMINFO_COPYRIGHT_SHORT "Copyright (c) 2010-2021"
 
+// JSON string escaping, see meminfo_escape_for_json()
+#define MEMINFO_JSON_LAST_CONTROL_CHARACTER 0x1f
+#define MEMINFO_JSON_CONTROL_ESCAPE_FORMAT "\\u%04x"
+#define MEMINFO_JSON_CONTROL_ESCAPE_SIZE sizeof("\\uffff")
+// U+FFFD REPLACEMENT CHARACTER, same substitution as JSON_INVALID_UTF8_SUBSTITUTE
+#define MEMINFO_JSON_REPLACEMENT_CHARACTER "\\ufffd"
+
 PHP_FUNCTION(meminfo_dump);
 
 zend_ulong   meminfo_get_element_size(zval* z);
