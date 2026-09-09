@@ -16,6 +16,10 @@
 #include "SAPI.h"
 #include "zend_API.h"
 
+#define MEMINFO_REENTRANT_DUMP_ERROR "meminfo_dump() cannot be called while another dump is in progress"
+
+ZEND_TLS zend_bool meminfo_dump_in_progress = 0;
+
 #if PHP_VERSION_ID >= 80000
 ZEND_BEGIN_ARG_INFO_EX(arginfo_meminfo_dump, 0, 0, 1)
     ZEND_ARG_INFO(0, output_stream)
@@ -63,6 +67,13 @@ PHP_FUNCTION(meminfo_dump)
         return;
     }
 
+    if (meminfo_dump_in_progress) {
+        php_error_docref(NULL, E_WARNING, MEMINFO_REENTRANT_DUMP_ERROR);
+        return;
+    }
+
+    meminfo_dump_in_progress = 1;
+
     zend_hash_init(&visited_items, 1000, NULL, NULL, 0);
 
     php_stream_from_zval(stream, zval_stream);
@@ -83,6 +94,7 @@ PHP_FUNCTION(meminfo_dump)
     php_stream_printf(stream, "}\n}\n");
 
     zend_hash_destroy(&visited_items);
+    meminfo_dump_in_progress = 0;
 }
 
 /**
